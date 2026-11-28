@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 10 - Subject Results Array</title>
+<style>
+body { font-family: Arial, sans-serif; background: #edf2f7; color: #183153; padding: 24px; }
+main { max-width: 680px; margin: auto; background: white; padding: 28px; border-radius: 12px; }
+label { display: block; margin: 16px 0 6px; }
+input { padding: 9px; width: 120px; font-size: 16px; }
+button { padding: 12px 18px; margin-top: 16px; background: #2457c5; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+button:focus-visible { outline: 3px solid orange; outline-offset: 3px; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { text-align: left; border-bottom: 1px solid #ccd5e0; padding: 10px; }
+p { line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+<h1>Week 10 Lab: Subject Results</h1>
+<p>Question 1: Store marks in an array, display each module's grade and calculate the overall average.</p>
+<form id="countForm">
+<label for="subjectCount">How many subjects do you have? (1-50)</label>
+<input id="subjectCount" type="number" min="1" max="50" step="1" required>
+<button type="submit">Enter results</button>
+</form>
+<form id="marksForm" hidden>
+<h2>Enter your marks</h2>
+<div id="markInputs"></div>
+<button type="submit">Calculate results</button>
+</form>
+<section id="results" aria-live="polite"></section>
+<p>Example grade scale: A: 90-100; B: 80 to below 90; C: 70 to below 80; D: 60 to below 70; E: 50 to below 60; F: below 50.</p>
+</main>
+<script>
+// The array stores the numeric results entered for each subject.
+let results = [];
+let subjectCount = 0;
+
+function getGrade(mark) {
+  if (mark >= 90) return 'A';
+  else if (mark >= 80) return 'B';
+  else if (mark >= 70) return 'C';
+  else if (mark >= 60) return 'D';
+  else if (mark >= 50) return 'E';
+  else return 'F';
+}
+
+document.getElementById('countForm').addEventListener('submit', function(event) {
+  event.preventDefault();
+  const count = Number(document.getElementById('subjectCount').value);
+  if (!Number.isInteger(count) || count < 1 || count > 50) return;
+  subjectCount = count;
+  results = [];
+  const container = document.getElementById('markInputs');
+  container.replaceChildren();
+  document.getElementById('results').replaceChildren();
+  // Create one labelled input for every subject.
+  for (let i = 0; i < subjectCount; i++) {
+    const label = document.createElement('label');
+    label.htmlFor = 'mark' + i;
+    label.textContent = 'Subject ' + (i + 1) + ' mark (0-100)';
+    const input = document.createElement('input');
+    input.id = 'mark' + i;
+    input.type = 'number';
+    input.min = '0';
+    input.max = '100';
+    input.step = 'any';
+    input.required = true;
+    container.append(label, input);
+  }
+  document.getElementById('marksForm').hidden = false;
+  document.getElementById('mark0').focus();
+});
+
+document.getElementById('marksForm').addEventListener('submit', function(event) {
+  event.preventDefault();
+  results = [];
+  for (let i = 0; i < subjectCount; i++) {
+    const input = document.getElementById('mark' + i);
+    const mark = Number(input.value);
+    if (input.value.trim() === '' || !Number.isFinite(mark) || mark < 0 || mark > 100) return;
+    results.push(mark);
+  }
+
+  // Read the stored array to print results and calculate the total.
+  let total = 0;
+  const section = document.getElementById('results');
+  section.replaceChildren();
+  const heading = document.createElement('h2');
+  heading.textContent = 'Your results';
+  const table = document.createElement('table');
+  const header = table.createTHead().insertRow();
+  const titles = ['Module', 'Mark', 'Grade'];
+  for (let i = 0; i < titles.length; i++) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = titles[i];
+    header.appendChild(cell);
+  }
+  const body = table.createTBody();
+  for (let i = 0; i < results.length; i++) {
+    total += results[i];
+    const row = body.insertRow();
+    row.insertCell().textContent = 'Subject ' + (i + 1);
+    row.insertCell().textContent = results[i] + '%';
+    row.insertCell().textContent = getGrade(results[i]);
+  }
+  const average = total / results.length;
+  const summary = document.createElement('p');
+  summary.textContent = 'Overall average: ' + average.toFixed(2) + '% | Overall grade: ' + getGrade(average);
+  section.append(heading, table, summary);
+});
+</script>
+</body>
+</html>
